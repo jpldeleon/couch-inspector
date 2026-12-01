@@ -17,7 +17,7 @@ a.images=r.images.map(i=>{const o=oi.get(i.src);return o?{...i,mark:o.mark,size:
 if(m.status){a.status=String(m.status);a.finalUrl=m.finalUrl||''}
 if(/noindex/i.test(r.robots+' '+(m.xRobots||'')))a.indexable='Non-indexable';else if(m.status>=200&&m.status<300)a.indexable='Indexable'}
 /* Server-side fetch via the Pages Function; falls back to a direct fetch (works only for CORS-enabled sites). */
-async function fetchPage(u){
-try{const r=await fetch('/api/fetch?url='+encodeURIComponent(u));if((r.headers.get('content-type')||'').includes('json')){const d=await r.json();return d.error?{error:d.error}:d}}catch(_){}
+async function fetchPage(u){let miss=false;
+try{const r=await fetch('/api/fetch?url='+encodeURIComponent(u));if((r.headers.get('content-type')||'').includes('json')){const d=await r.json();return d.error?{error:d.error}:d}miss=true}catch(_){miss=true}
 try{const r=await fetch(u);return{status:r.status,finalUrl:r.url,html:await r.text(),xRobots:''}}catch(_){}
-return{error:'Could not fetch this page from the browser. Paste the page source on the audit page instead.'}}
+return{error:miss?'The scan service was not found at /api/fetch, so the page could not be fetched. Put the functions folder at the repository root and redeploy (see README), or use the manual fallback below.':'Could not fetch this page.'}}
